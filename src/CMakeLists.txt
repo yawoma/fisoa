@@ -1,23 +1,23 @@
 #to get the include files and add them to the lib target
 set(INCLUDE_FILES 
     ${CMAKE_SOURCE_DIR}/include/utils/logger.h
-    ${CMAKE_SOURCE_DIR}/include/dao/customer_data_access.h
-    ${CMAKE_SOURCE_DIR}/include/dao/company_data_access.h
+    ${CMAKE_SOURCE_DIR}/include/persistence/customer_data_access.h
+    ${CMAKE_SOURCE_DIR}/include/persistence/company_data_access.h
     ${CMAKE_SOURCE_DIR}/include/utils/database.h
-    ${CMAKE_SOURCE_DIR}/include/dao/airplane_data_access.h
-    ${CMAKE_SOURCE_DIR}/include/dao/flight_data_access.h
-    ${CMAKE_SOURCE_DIR}/include/dao/booking_data_access.h
+    ${CMAKE_SOURCE_DIR}/include/persistence/airplane_data_access.h
+    ${CMAKE_SOURCE_DIR}/include/persistence/flight_data_access.h
+    ${CMAKE_SOURCE_DIR}/include/persistence/booking_data_access.h
 )
 
 #to get the source files and add them to the lib target
 set(SRC_FILES
     ${CMAKE_CURRENT_LIST_DIR}/utils/logger.cpp
-    ${CMAKE_CURRENT_LIST_DIR}/dao/customer_data_access.cpp
-    ${CMAKE_CURRENT_LIST_DIR}/dao/company_data_access.cpp
-    ${CMAKE_CURRENT_LIST_DIR}/dao/airplane_data_access.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/persistence/customer_data_access.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/persistence/company_data_access.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/persistence/airplane_data_access.cpp
     ${CMAKE_CURRENT_LIST_DIR}/utils/database.cpp
-    ${CMAKE_CURRENT_LIST_DIR}/dao/flight_data_access.cpp
-    ${CMAKE_CURRENT_LIST_DIR}/dao/booking_data_access.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/persistence/flight_data_access.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/persistence/booking_data_access.cpp
 )
 
 #Create an interface library for stduuid
