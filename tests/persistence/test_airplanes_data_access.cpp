@@ -1,4 +1,4 @@
-#include "model/airplane_data_access.h"
+#include "persistence/airplane_data_access.h"
 
 #include "SQLiteCpp/Database.h"
 #include "utils/database.h"
@@ -6,7 +6,7 @@
 #include <memory>
 #include <optional>
 
-namespace fisoa
+namespace fdao
 {
 class AirplaneDataAccessTest : public ::testing::Test
 {
@@ -35,7 +35,7 @@ protected:
 TEST_F(AirplaneDataAccessTest, insert_and_get_airplane)
 {
     Airplane airplane{
-        .uuid            = uuid::generate(),
+        .uuid            = fisoa::uuid::generate(),
         .model           = "Coso C350",
         .numberRows      = 35,    // NOLINT (cppcoreguidelines-avoid-magic-numbers)
         .numberColumns   = 6,     // NOLINT
@@ -63,7 +63,7 @@ TEST_F(AirplaneDataAccessTest, get_non_existing_airplane)
 
 TEST_F(AirplaneDataAccessTest, unique_uuid)
 {
-    auto     uuid = uuid::generate();
+    auto     uuid = fisoa::uuid::generate();
     Airplane airplane{
         .uuid            = uuid,
         .model           = "Coso C350",
@@ -88,7 +88,7 @@ TEST_F(AirplaneDataAccessTest, unique_uuid)
 TEST_F(AirplaneDataAccessTest, update_airplane)
 {
     Airplane airplane{
-        .uuid            = uuid::generate(),
+        .uuid            = fisoa::uuid::generate(),
         .model           = "Coso C350",
         .numberRows      = 35,    // NOLINT (cppcoreguidelines-avoid-magic-numbers)
         .numberColumns   = 6,     // NOLINT
@@ -124,7 +124,7 @@ TEST_F(AirplaneDataAccessTest, update_non_existing_airplane)
 TEST_F(AirplaneDataAccessTest, delete_airplane)
 {
     Airplane airplane{
-        .uuid            = uuid::generate(),
+        .uuid            = fisoa::uuid::generate(),
         .model           = "Coso C350",
         .numberRows      = 35,    // NOLINT (cppcoreguidelines-avoid-magic-numbers)
         .numberColumns   = 6,     // NOLINT
@@ -143,7 +143,7 @@ TEST_F(AirplaneDataAccessTest, delete_airplane)
 TEST_F(AirplaneDataAccessTest, list_airplanes)
 {
     Airplane airplane{
-        .uuid            = uuid::generate(),
+        .uuid            = fisoa::uuid::generate(),
         .model           = "Coso C350",
         .numberRows      = 35,    // NOLINT (cppcoreguidelines-avoid-magic-numbers)
         .numberColumns   = 6,     // NOLINT
@@ -152,7 +152,7 @@ TEST_F(AirplaneDataAccessTest, list_airplanes)
     ASSERT_GT(adao->insert_airplane(airplane), 0);
 
     Airplane airplane2{
-        .uuid            = uuid::generate(),
+        .uuid            = fisoa::uuid::generate(),
         .model           = "Casa CA500",
         .numberRows      = 45,    // NOLINT (cppcoreguidelines-avoid-magic-numbers)
         .numberColumns   = 10,    // NOLINT
@@ -167,4 +167,4 @@ TEST_F(AirplaneDataAccessTest, list_airplanes)
     EXPECT_EQ(airplanes[1].model, "Casa CA500");
 }
 
-}    // namespace fisoa
+}    // namespace fdao

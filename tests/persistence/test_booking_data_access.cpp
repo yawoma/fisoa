@@ -1,9 +1,9 @@
-#include "SQLiteCpp/Database.h"
-#include "model/booking_data_access.h"
+#include "persistence/booking_data_access.h"
 
-#include "model/company_data_access.h"
-#include "model/customer_data_access.h"
-#include "model/flight_data_access.h"
+#include "persistence/company_data_access.h"
+#include "persistence/customer_data_access.h"
+#include "persistence/flight_data_access.h"
+#include "SQLiteCpp/Database.h"
 #include "utils/database.h"
 
 #include <cstdint>
@@ -11,7 +11,7 @@
 #include <memory>
 #include <optional>
 
-namespace fisoa
+namespace fdao
 {
 class BookingDataAccessTest : public ::testing::Test
 {
@@ -53,7 +53,7 @@ TEST_F(BookingDataAccessTest, insert_and_get_booking)
 {
     // insert a customer in customers table
     Customer customer{
-        .uuid       = uuid::generate(),
+        .uuid       = fisoa::uuid::generate(),
         .firstName  = "Bob",
         .name       = "Kitani",
         .email      = "bob@test.com",
@@ -75,21 +75,21 @@ TEST_F(BookingDataAccessTest, insert_and_get_booking)
 
     // insert flight in Flights table
     Flight flight{
-        .uuid          = uuid::generate(),
+        .uuid          = fisoa::uuid::generate(),
         .number        = "AB513",
         .departureTown = "Jamaiq",
         .arrivalTown   = "Bigest",
         .departureDate = "2026-10-09 13:30:00",
         .arrivalDate   = "2026-10-10 20:15:00",
         .economicFee   = 2000.80,    // NOLINT (cppcoreguidelines-avoid-magic-numbers)
-        .busynessFee   = 2500.67,    // NOLINT
+        .businessFee   = 2500.67,    // NOLINT
         .currency      = "euros"};
     int flight_id = fdao->insert_flight(flight, company.name);
     ASSERT_GT(flight_id, 0);
 
     // insert booking
     Booking booking{
-        .reservationId = get_timestamp_millisecond(),
+        .reservationId = fisoa::get_timestamp_millisecond(),
         .date          = "2026-10-16",
         .isCanceled    = false,
         .seatNumber    = 10    // NOLINT
@@ -118,7 +118,7 @@ TEST_F(BookingDataAccessTest, unique_reservation_id)
 {
     // insert a customer in customers table
     Customer customer{
-        .uuid       = uuid::generate(),
+        .uuid       = fisoa::uuid::generate(),
         .firstName  = "Bob",
         .name       = "Kitani",
         .email      = "bob@test.com",
@@ -140,20 +140,20 @@ TEST_F(BookingDataAccessTest, unique_reservation_id)
 
     // insert flight in Flights table
     Flight flight{
-        .uuid          = uuid::generate(),
+        .uuid          = fisoa::uuid::generate(),
         .number        = "AB513",
         .departureTown = "Jamaiq",
         .arrivalTown   = "Bigest",
         .departureDate = "2026-10-09 13:30:00",
         .arrivalDate   = "2026-10-10 20:15:00",
         .economicFee   = 2000.80,    // NOLINT (cppcoreguidelines-avoid-magic-numbers)
-        .busynessFee   = 2500.67,    // NOLINT
+        .businessFee   = 2500.67,    // NOLINT
         .currency      = "euros"};
     int flight_id = fdao->insert_flight(flight, company.name);
     ASSERT_GT(flight_id, 0);
 
     // insert first booking
-    int64_t reservation_id = get_timestamp_millisecond();
+    int64_t reservation_id = fisoa::get_timestamp_millisecond();
     Booking booking{
         .reservationId = reservation_id,
         .date          = "2026-10-16",
@@ -176,7 +176,7 @@ TEST_F(BookingDataAccessTest, update_booking)
 {
     // insert a customer in customers table
     Customer customer{
-        .uuid       = uuid::generate(),
+        .uuid       = fisoa::uuid::generate(),
         .firstName  = "Bob",
         .name       = "Kitani",
         .email      = "bob@test.com",
@@ -198,21 +198,21 @@ TEST_F(BookingDataAccessTest, update_booking)
 
     // insert flight in Flights table
     Flight flight{
-        .uuid          = uuid::generate(),
+        .uuid          = fisoa::uuid::generate(),
         .number        = "AB513",
         .departureTown = "Jamaiq",
         .arrivalTown   = "Bigest",
         .departureDate = "2026-10-09 13:30:00",
         .arrivalDate   = "2026-10-10 20:15:00",
         .economicFee   = 2000.80,    // NOLINT (cppcoreguidelines-avoid-magic-numbers)
-        .busynessFee   = 2500.67,    // NOLINT
+        .businessFee   = 2500.67,    // NOLINT
         .currency      = "euros"};
     int flight_id = fdao->insert_flight(flight, company.name);
     ASSERT_GT(flight_id, 0);
 
     // insert booking
     Booking booking{
-        .reservationId = get_timestamp_millisecond(),
+        .reservationId = fisoa::get_timestamp_millisecond(),
         .date          = "2026-10-16",
         .isCanceled    = false,
         .seatNumber    = 10    // NOLINT
@@ -223,7 +223,7 @@ TEST_F(BookingDataAccessTest, update_booking)
     auto result           = bdao->get_booking(booking.reservationId);
 
     // update booking
-    auto reservation_id   = get_timestamp_millisecond();
+    auto reservation_id   = fisoa::get_timestamp_millisecond();
     result->reservationId = reservation_id;
     result->date          = "2026-10-17";
     result->seatNumber    = 15;    // NOLINT
@@ -255,7 +255,7 @@ TEST_F(BookingDataAccessTest, delete_booking)
 {
     // insert a customer in customers table
     Customer customer{
-        .uuid       = uuid::generate(),
+        .uuid       = fisoa::uuid::generate(),
         .firstName  = "Bob",
         .name       = "Kitani",
         .email      = "bob@test.com",
@@ -277,14 +277,14 @@ TEST_F(BookingDataAccessTest, delete_booking)
 
     // insert flight in Flights table
     Flight flight{
-        .uuid          = uuid::generate(),
+        .uuid          = fisoa::uuid::generate(),
         .number        = "AB513",
         .departureTown = "Jamaiq",
         .arrivalTown   = "Bigest",
         .departureDate = "2026-10-09 13:30:00",
         .arrivalDate   = "2026-10-10 20:15:00",
         .economicFee   = 2000.80,    // NOLINT (cppcoreguidelines-avoid-magic-numbers)
-        .busynessFee   = 2500.67,    // NOLINT
+        .businessFee   = 2500.67,    // NOLINT
         .currency      = "euros"};
     int flight_id = fdao->insert_flight(flight, company.name);
     ASSERT_GT(flight_id, 0);
@@ -311,7 +311,7 @@ TEST_F(BookingDataAccessTest, delete_booking_failed)
 {
     // insert a customer in customers table
     Customer customer{
-        .uuid       = uuid::generate(),
+        .uuid       = fisoa::uuid::generate(),
         .firstName  = "Bob",
         .name       = "Kitani",
         .email      = "bob@test.com",
@@ -333,14 +333,14 @@ TEST_F(BookingDataAccessTest, delete_booking_failed)
 
     // insert flight in Flights table
     Flight flight{
-        .uuid          = uuid::generate(),
+        .uuid          = fisoa::uuid::generate(),
         .number        = "AB513",
         .departureTown = "Jamaiq",
         .arrivalTown   = "Bigest",
         .departureDate = "2026-10-09 13:30:00",
         .arrivalDate   = "2026-10-10 20:15:00",
         .economicFee   = 2000.80,    // NOLINT (cppcoreguidelines-avoid-magic-numbers)
-        .busynessFee   = 2500.67,    // NOLINT
+        .businessFee   = 2500.67,    // NOLINT
         .currency      = "euros"};
     int flight_id = fdao->insert_flight(flight, company.name);
     ASSERT_GT(flight_id, 0);
@@ -348,7 +348,7 @@ TEST_F(BookingDataAccessTest, delete_booking_failed)
     /* to delete booking it would be have one year old minimum */
     /* lets get timestamp now -> it will not pass one year */
     Booking booking{
-        .reservationId = get_timestamp_millisecond(),
+        .reservationId = fisoa::get_timestamp_millisecond(),
         .date          = "2025-10-16",
         .isCanceled    = false,
         .seatNumber    = 10    // NOLINT
@@ -366,7 +366,7 @@ TEST_F(BookingDataAccessTest, cancel_booking)
 {
     // insert a customer in customers table
     Customer customer{
-        .uuid       = uuid::generate(),
+        .uuid       = fisoa::uuid::generate(),
         .firstName  = "Bob",
         .name       = "Kitani",
         .email      = "bob@test.com",
@@ -388,21 +388,21 @@ TEST_F(BookingDataAccessTest, cancel_booking)
 
     // insert flight in Flights table
     Flight flight{
-        .uuid          = uuid::generate(),
+        .uuid          = fisoa::uuid::generate(),
         .number        = "AB513",
         .departureTown = "Jamaiq",
         .arrivalTown   = "Bigest",
         .departureDate = "2026-10-09 13:30:00",
         .arrivalDate   = "2026-10-10 20:15:00",
         .economicFee   = 2000.80,    // NOLINT (cppcoreguidelines-avoid-magic-numbers)
-        .busynessFee   = 2500.67,    // NOLINT
+        .businessFee   = 2500.67,    // NOLINT
         .currency      = "euros"};
     int flight_id = fdao->insert_flight(flight, company.name);
     ASSERT_GT(flight_id, 0);
 
     // insert booking
     Booking booking{
-        .reservationId = get_timestamp_millisecond(),
+        .reservationId = fisoa::get_timestamp_millisecond(),
         .date          = "2026-10-16",
         .isCanceled    = false,
         .seatNumber    = 10    // NOLINT
@@ -420,7 +420,7 @@ TEST_F(BookingDataAccessTest, list_bookings)
 {
     // insert a customer in customers table
     Customer customer{
-        .uuid       = uuid::generate(),
+        .uuid       = fisoa::uuid::generate(),
         .firstName  = "Bob",
         .name       = "Kitani",
         .email      = "bob@test.com",
@@ -442,21 +442,21 @@ TEST_F(BookingDataAccessTest, list_bookings)
 
     // insert flight in Flights table
     Flight flight{
-        .uuid          = uuid::generate(),
+        .uuid          = fisoa::uuid::generate(),
         .number        = "AB513",
         .departureTown = "Jamaiq",
         .arrivalTown   = "Bigest",
         .departureDate = "2026-10-09 13:30:00",
         .arrivalDate   = "2026-10-10 20:15:00",
         .economicFee   = 2000.80,    // NOLINT (cppcoreguidelines-avoid-magic-numbers)
-        .busynessFee   = 2500.67,    // NOLINT
+        .businessFee   = 2500.67,    // NOLINT
         .currency      = "euros"};
     int flight_id = fdao->insert_flight(flight, company.name);
     ASSERT_GT(flight_id, 0);
 
     // insert first booking
     Booking booking{
-        .reservationId = get_timestamp_millisecond(),
+        .reservationId = fisoa::get_timestamp_millisecond(),
         .date          = "2026-10-16",
         .isCanceled    = false,
         .seatNumber    = 10    // NOLINT
@@ -465,7 +465,7 @@ TEST_F(BookingDataAccessTest, list_bookings)
 
     // insert second booking
     Booking booking_second{
-        .reservationId = get_timestamp_millisecond() + 4,    // ensure the gap
+        .reservationId = fisoa::get_timestamp_millisecond() + 4,    // ensure the gap
         .date          = "2026-10-17",
         .isCanceled    = false,
         .seatNumber    = 15    // NOLINT
@@ -481,4 +481,4 @@ TEST_F(BookingDataAccessTest, list_bookings)
     EXPECT_EQ(bookings[1].date, "2026-10-17");
     EXPECT_EQ(bookings[1].seatNumber, 15);
 }
-}    // namespace fisoa
+}    // namespace fdao

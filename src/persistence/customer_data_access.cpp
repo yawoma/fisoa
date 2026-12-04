@@ -1,4 +1,4 @@
-#include "model/customer_data_access.h"
+#include "persistence/customer_data_access.h"
 
 #include "SQLiteCpp/Database.h"
 #include "SQLiteCpp/Exception.h"
@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-namespace fisoa
+namespace fdao
 {
 CustomerDataAccess::CustomerDataAccess(SQLite::Database& database)
     : m_db(database)
@@ -193,4 +193,4 @@ int CustomerDataAccess::create_table()
 //     m_db.close();
 //     get_logger().info("Database connection closed successfully.");
 // }
-}    // namespace fisoa
+}    // namespace fdao

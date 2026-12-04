@@ -1,4 +1,4 @@
-#include "model/booking_data_access.h"
+#include "persistence/booking_data_access.h"
 
 #include "SQLiteCpp/Database.h"
 #include "SQLiteCpp/Exception.h"
@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-namespace fisoa
+namespace fdao
 {
 BookingDataAccess::BookingDataAccess(SQLite::Database& database): m_db(database) {}
 
@@ -88,7 +88,7 @@ int BookingDataAccess::update_booking(const Booking& booking)
 int BookingDataAccess::delete_booking(int64_t reservation_id)
 {
     // reservation must be able to be deleted only after one year
-    const int64_t     diff_time = get_timestamp_millisecond() - ONE_YEAR;
+    const int64_t     diff_time = fisoa::get_timestamp_millisecond() - ONE_YEAR;
     SQLite::Statement query(
         m_db, "DELETE FROM Bookings WHERE reservationId = ? "
               "AND reservationId <= ?");
@@ -225,4 +225,4 @@ int BookingDataAccess::create_table()
     get_logger().error("Database has not been connceted");
     return result;
 }
-}    // namespace fisoa
+}    // namespace fdao

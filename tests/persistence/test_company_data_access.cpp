@@ -1,11 +1,11 @@
-#include "model/company_data_access.h"
+#include "persistence/company_data_access.h"
 
 #include <SQLiteCpp/Database.h>
 #include <gtest/gtest.h>
 #include <memory>
 #include <optional>
 
-namespace fisoa
+namespace fdao
 {
 class CompanyDataAccessTest : public ::testing::Test
 {
@@ -146,4 +146,4 @@ TEST_F(CompanyDataAccessTest, list_companies)
     EXPECT_EQ(companies[0].name, "Air Bambi");
     EXPECT_EQ(companies[1].name, "Air Panpan");
 }
-}    // namespace fisoa
+}    // namespace fdao

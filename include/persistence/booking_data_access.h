@@ -9,7 +9,7 @@
 
 constexpr int64_t ONE_YEAR = 1823644800;    ///< one year in timestamp
 
-namespace fisoa
+namespace fdao
 {
 struct Booking
 {
@@ -45,5 +45,5 @@ public:
 private:
     SQLite::Database& m_db;
 };
-}    // namespace fisoa
+}    // namespace fdao
 #endif    // BOOKING_DATA_ACCESS_H

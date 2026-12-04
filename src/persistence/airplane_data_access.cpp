@@ -1,4 +1,4 @@
-#include "model/airplane_data_access.h"
+#include "persistence/airplane_data_access.h"
 
 #include "SQLiteCpp/Database.h"
 #include "SQLiteCpp/Exception.h"
@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-namespace fisoa
+namespace fdao
 {
 AirplaneDataAccess::AirplaneDataAccess(SQLite::Database& database)
     : m_db(database)
@@ -182,4 +182,4 @@ int AirplaneDataAccess::create_table()
     get_logger().error("Database has not been connected");
     return result;
 }
-}    // namespace fisoa
+}    // namespace fdao

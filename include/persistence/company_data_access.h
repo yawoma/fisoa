@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-namespace fisoa
+namespace fdao
 {
 
 struct Company
@@ -41,6 +41,6 @@ private:
     SQLite::Database& m_db;
 };
 
-}    // namespace fisoa
+}    // namespace fdao
 
 #endif

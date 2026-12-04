@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-namespace fisoa
+namespace fdao
 {
 struct Customer
 {
@@ -46,6 +46,6 @@ private:
     // void close_database();
     SQLite::Database& m_db;
 };
-}    // namespace fisoa
+}    // namespace fdao
 
 #endif    // CUSTOMER_DATA_ACCESS_H

@@ -8,7 +8,7 @@
 #include <sys/types.h>
 #include <vector>
 
-namespace fisoa
+namespace fdao
 {
 struct Airplane
 {
@@ -42,5 +42,5 @@ public:
 private:
     SQLite::Database& m_db;
 };
-}    // namespace fisoa
+}    // namespace fdao
 #endif    // AIRPLANE_DATA_ACCESS_H

@@ -1,4 +1,4 @@
-#include "model/customer_data_access.h"
+#include "persistence/customer_data_access.h"
 
 #include "utils/database.h"
 #include <SQLiteCpp/Database.h>
@@ -9,7 +9,7 @@
 #include <optional>
 #include <string>
 
-namespace fisoa
+namespace fdao
 {
 
 class CustomerDataAccessTest : public ::testing::Test
@@ -242,4 +242,4 @@ TEST_F(CustomerDataAccessTest, fresh_db_per_test)
     // each test get brand new in :memory: tests
     EXPECT_EQ(cdao->list_customers().size(), 0U);
 }
-}    // namespace fisoa
+}    // namespace fdao

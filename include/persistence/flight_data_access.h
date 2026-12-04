@@ -5,7 +5,7 @@
 #include <optional>
 #include <vector>
 
-namespace fisoa
+namespace fdao
 {
 struct Flight
 {
@@ -19,7 +19,7 @@ struct Flight
     std::string departureDate;
     std::string arrivalDate;
     double      economicFee;
-    double      busynessFee;
+    double      businessFee;
     std::string currency;    //< the default one would be euro
 };
 
@@ -45,5 +45,5 @@ public:
 private:
     SQLite::Database& m_db;
 };
-}    // namespace fisoa
+}    // namespace fdao
 #endif    // FLIGHT_DATA_ACCESS_H
