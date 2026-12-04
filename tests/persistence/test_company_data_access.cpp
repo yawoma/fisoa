@@ -7,6 +7,8 @@
 
 namespace fdao
 {
+namespace
+{
 class CompanyDataAccessTest : public ::testing::Test
 {
 protected:
@@ -146,4 +148,5 @@ TEST_F(CompanyDataAccessTest, list_companies)
     EXPECT_EQ(companies[0].name, "Air Bambi");
     EXPECT_EQ(companies[1].name, "Air Panpan");
 }
+}    // namespace
 }    // namespace fdao

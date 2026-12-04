@@ -1,9 +1,9 @@
 #include "persistence/booking_data_access.h"
 
+#include "SQLiteCpp/Database.h"
 #include "persistence/company_data_access.h"
 #include "persistence/customer_data_access.h"
 #include "persistence/flight_data_access.h"
-#include "SQLiteCpp/Database.h"
 #include "utils/database.h"
 
 #include <cstdint>
@@ -12,6 +12,8 @@
 #include <optional>
 
 namespace fdao
+{
+namespace
 {
 class BookingDataAccessTest : public ::testing::Test
 {
@@ -243,10 +245,10 @@ TEST_F(BookingDataAccessTest, update_non_existing_booking)
 {
     const auto does_not_exist_id = 12356487;
     Booking    booking{
-           .reservationId = does_not_exist_id,
-           .date          = "2026-10-16",
-           .isCanceled    = false,
-           .seatNumber    = 10    // NOLINT
+        .reservationId = does_not_exist_id,
+        .date          = "2026-10-16",
+        .isCanceled    = false,
+        .seatNumber    = 10    // NOLINT
     };
     EXPECT_EQ(bdao->update_booking(booking), 0);
 }
@@ -294,10 +296,10 @@ TEST_F(BookingDataAccessTest, delete_booking)
      * 00:00:00) */
     const int64_t reservation_id = 1760565600;
     Booking       booking{
-              .reservationId = reservation_id,
-              .date          = "2025-10-16",
-              .isCanceled    = false,
-              .seatNumber    = 10    // NOLINT
+        .reservationId = reservation_id,
+        .date          = "2025-10-16",
+        .isCanceled    = false,
+        .seatNumber    = 10    // NOLINT
     };
     int booking_id = bdao->insert_booking(booking, customer_id, flight_id);
     ASSERT_GT(booking_id, 0);
@@ -481,4 +483,5 @@ TEST_F(BookingDataAccessTest, list_bookings)
     EXPECT_EQ(bookings[1].date, "2026-10-17");
     EXPECT_EQ(bookings[1].seatNumber, 15);
 }
+}    // namespace
 }    // namespace fdao

@@ -11,6 +11,8 @@
 
 namespace fdao
 {
+namespace
+{
 
 class CustomerDataAccessTest : public ::testing::Test
 {
@@ -40,14 +42,14 @@ TEST_F(CustomerDataAccessTest, insert_and_get_customer)
 {
     std::string uuid = fisoa::uuid::generate();
     Customer    customer{
-           .uuid       = uuid,
-           .firstName  = "Bob",
-           .name       = "Kitani",
-           .email      = "bob@test.com",
-           .phone      = "06 22 56 32 58",
-           .address    = "1 rue bobi 35000 Jamaiq",
-           .gender     = "",
-           .passportId = "AA0000000"};
+        .uuid       = uuid,
+        .firstName  = "Bob",
+        .name       = "Kitani",
+        .email      = "bob@test.com",
+        .phone      = "06 22 56 32 58",
+        .address    = "1 rue bobi 35000 Jamaiq",
+        .gender     = "",
+        .passportId = "AA0000000"};
     int customer_id = cdao->insert_customer(customer);
     EXPECT_GT(customer_id, 0);
 
@@ -74,14 +76,14 @@ TEST_F(CustomerDataAccessTest, same_uuid_failed)
 {
     std::string uuid = fisoa::uuid::generate();
     Customer    customer{
-           .uuid       = uuid,
-           .firstName  = "Bob",
-           .name       = "Kitani",
-           .email      = "bob@test.com",
-           .phone      = "06 22 56 32 58",
-           .address    = "1 rue bobi 35000 Jamaiq",
-           .gender     = "",
-           .passportId = "AA0000000"};
+        .uuid       = uuid,
+        .firstName  = "Bob",
+        .name       = "Kitani",
+        .email      = "bob@test.com",
+        .phone      = "06 22 56 32 58",
+        .address    = "1 rue bobi 35000 Jamaiq",
+        .gender     = "",
+        .passportId = "AA0000000"};
     int      customer_id = cdao->insert_customer(customer);
 
     // asign the same uuid to another customer
@@ -101,14 +103,14 @@ TEST_F(CustomerDataAccessTest, same_passport_id_failed)
 {
     std::string uuid = fisoa::uuid::generate();
     Customer    customer{
-           .uuid       = uuid,
-           .firstName  = "Bob",
-           .name       = "Kitani",
-           .email      = "bob@test.com",
-           .phone      = "06 22 56 32 58",
-           .address    = "1 rue bobi 35000 Jamaiq",
-           .gender     = "",
-           .passportId = "AA0000000"};
+        .uuid       = uuid,
+        .firstName  = "Bob",
+        .name       = "Kitani",
+        .email      = "bob@test.com",
+        .phone      = "06 22 56 32 58",
+        .address    = "1 rue bobi 35000 Jamaiq",
+        .gender     = "",
+        .passportId = "AA0000000"};
     int customer_id = cdao->insert_customer(customer);
 
     // assign the same passport id to another customer
@@ -129,14 +131,14 @@ TEST_F(CustomerDataAccessTest, update_customer)
 {
     std::string uuid = fisoa::uuid::generate();
     Customer    customer{
-           .uuid       = uuid,
-           .firstName  = "Bob",
-           .name       = "Kitani",
-           .email      = "bob@test.com",
-           .phone      = "06 22 56 32 58",
-           .address    = "1 rue bobi 35000 Jamaiq",
-           .gender     = "",
-           .passportId = "AA0000000"};
+        .uuid       = uuid,
+        .firstName  = "Bob",
+        .name       = "Kitani",
+        .email      = "bob@test.com",
+        .phone      = "06 22 56 32 58",
+        .address    = "1 rue bobi 35000 Jamaiq",
+        .gender     = "",
+        .passportId = "AA0000000"};
     int customer_id = cdao->insert_customer(customer);
 
     // change customer phone number
@@ -167,14 +169,14 @@ TEST_F(CustomerDataAccessTest, delete_customer)
 {
     std::string uuid = fisoa::uuid::generate();
     Customer    customer{
-           .uuid       = uuid,
-           .firstName  = "Bob",
-           .name       = "Kitani",
-           .email      = "bob@test.com",
-           .phone      = "06 22 56 32 58",
-           .address    = "1 rue bobi 35000 Jamaiq",
-           .gender     = "",
-           .passportId = "AA0000000"};
+        .uuid       = uuid,
+        .firstName  = "Bob",
+        .name       = "Kitani",
+        .email      = "bob@test.com",
+        .phone      = "06 22 56 32 58",
+        .address    = "1 rue bobi 35000 Jamaiq",
+        .gender     = "",
+        .passportId = "AA0000000"};
     int customer_id = cdao->insert_customer(customer);
 
     // delete the inserted customer
@@ -204,14 +206,14 @@ TEST_F(CustomerDataAccessTest, all_customers)
     // first customer
     std::string uuid = fisoa::uuid::generate();
     Customer    customer{
-           .uuid       = uuid,
-           .firstName  = "Bob",
-           .name       = "Kitani",
-           .email      = "bob@test.com",
-           .phone      = "06 22 56 32 58",
-           .address    = "1 rue bobi 35000 Jamaiq",
-           .gender     = "",
-           .passportId = "AA0000000"};
+        .uuid       = uuid,
+        .firstName  = "Bob",
+        .name       = "Kitani",
+        .email      = "bob@test.com",
+        .phone      = "06 22 56 32 58",
+        .address    = "1 rue bobi 35000 Jamaiq",
+        .gender     = "",
+        .passportId = "AA0000000"};
     EXPECT_GT(cdao->insert_customer(customer), 0);
 
     // second customer
@@ -242,4 +244,5 @@ TEST_F(CustomerDataAccessTest, fresh_db_per_test)
     // each test get brand new in :memory: tests
     EXPECT_EQ(cdao->list_customers().size(), 0U);
 }
+}    // namespace
 }    // namespace fdao

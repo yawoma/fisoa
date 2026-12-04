@@ -8,6 +8,9 @@
 
 namespace fdao
 {
+namespace
+{
+
 class AirplaneDataAccessTest : public ::testing::Test
 {
 protected:
@@ -166,5 +169,7 @@ TEST_F(AirplaneDataAccessTest, list_airplanes)
     EXPECT_EQ(airplanes[0].model, "Coso C350");
     EXPECT_EQ(airplanes[1].model, "Casa CA500");
 }
+
+}    // namespace
 
 }    // namespace fdao
