@@ -7,6 +7,8 @@ set(INCLUDE_FILES
     ${CMAKE_SOURCE_DIR}/include/persistence/airplane_data_access.h
     ${CMAKE_SOURCE_DIR}/include/persistence/flight_data_access.h
     ${CMAKE_SOURCE_DIR}/include/persistence/booking_data_access.h
+    ${CMAKE_SOURCE_DIR}/include/persistence/db_error.h
+    ${CMAKE_SOURCE_DIR}/include/persistence/dao_guard.h
 )
 
 #to get the source files and add them to the lib target
@@ -18,6 +20,7 @@ set(SRC_FILES
     ${CMAKE_CURRENT_LIST_DIR}/utils/database.cpp
     ${CMAKE_CURRENT_LIST_DIR}/persistence/flight_data_access.cpp
     ${CMAKE_CURRENT_LIST_DIR}/persistence/booking_data_access.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/persistence/db_error.cpp
 )
 
 #Create an interface library for stduuid
@@ -31,20 +34,21 @@ target_link_libraries(stduuid
         uuid
 )
 
-#Create a library target for the source files
-add_library(fisoa STATIC "")
+#Persistence + utils library: plain C++ (no Qt). The business and persistence
+#layers must stay Qt-free so that they can be unit-tested without an event loop.
+add_library(fisoa_persistence STATIC "")
 
-target_sources(fisoa 
-    PRIVATE ${SRC_FILES} 
+target_sources(fisoa_persistence
+    PRIVATE ${SRC_FILES}
     PUBLIC ${INCLUDE_FILES}
 )
 
-target_include_directories(fisoa
-    PUBLIC 
+target_include_directories(fisoa_persistence
+    PUBLIC
         ${CMAKE_SOURCE_DIR}/include
 )
 
-target_link_libraries(fisoa
+target_link_libraries(fisoa_persistence
     PUBLIC
         SQLiteCpp
         sqlite3
@@ -52,6 +56,14 @@ target_link_libraries(fisoa
         dl
         spdlog::spdlog
         stduuid
+)
+
+#Umbrella target used by the application: the Qt-free library + Qt
+add_library(fisoa INTERFACE)
+
+target_link_libraries(fisoa
+    INTERFACE
+        fisoa_persistence
         Qt6::Core
         Qt6::Gui
         Qt6::Qml
