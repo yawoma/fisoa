@@ -1,167 +1,169 @@
 #include "persistence/customer_data_access.h"
 
 #include "SQLiteCpp/Database.h"
-#include "SQLiteCpp/Exception.h"
 #include "SQLiteCpp/Statement.h"
+#include "persistence/dao_guard.h"
 #include "utils/database.h"
 #include "utils/logger.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
 
 namespace fdao
 {
-CustomerDataAccess::CustomerDataAccess(SQLite::Database& database)
-    : m_db(database)
+namespace
 {
+const char* const CUSTOMER_COLUMNS =
+    "id, uuid, firstName, name, email, phone, address, gender, passportId";
+
+Customer read_customer(SQLite::Statement& query)
+{
+    return Customer{
+        .id         = query.getColumn("id").getUInt(),
+        .uuid       = query.getColumn("uuid").getString(),
+        .firstName  = query.getColumn("firstName").getString(),
+        .name       = query.getColumn("name").getString(),
+        .email      = query.getColumn("email").getString(),
+        .phone      = query.getColumn("phone").getString(),
+        .address    = query.getColumn("address").getString(),
+        .gender     = query.getColumn("gender").getString(),
+        .passportId = query.getColumn("passportId").getString()};
 }
+}    // namespace
+
+CustomerDataAccess::CustomerDataAccess(SQLite::Database& database): m_db(database) {}
 
 int CustomerDataAccess::insert_customer(const Customer& customer)
 {
-    SQLite::Statement query(
-        m_db, "INSERT INTO Customers (uuid, firstName, name, email, phone, "
-              "address, gender, passportId) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-    const int32_t UUID_COL = 1;
-    query.bind(UUID_COL, customer.uuid);
-    const int32_t FIRST_NAME_COL = 2;
-    query.bind(FIRST_NAME_COL, customer.firstName);
-    const int32_t NAME_COL = 3;
-    query.bind(NAME_COL, customer.name);
-    const int32_t EMAIL_COL = 4;
-    query.bind(EMAIL_COL, customer.email);
-    const int32_t PHONE_COL = 5;
-    query.bind(PHONE_COL, customer.phone);
-    const int32_t ADDRESS_COL = 6;
-    query.bind(ADDRESS_COL, customer.address);
-    const int32_t GENDER_COL = 7;
-    query.bind(GENDER_COL, customer.gender);
-    const int32_t PASSPORT_COL = 8;
-    query.bind(PASSPORT_COL, customer.passportId);
-    int result = 0;
-    try
-    {
-        result = query.exec();
-        get_logger().info(
-            "Customer with uuid " + customer.uuid + " inserted successfully");
-    }
-    catch (const SQLite::Exception& e)
-    {
-        get_logger().error("Failed to insert customer: " + std::string(e.what()));
-    }
-    return result;
+    return guarded(
+        "insert customer " + customer.uuid, 0,
+        [&]
+        {
+            SQLite::Statement query(
+                m_db, "INSERT INTO Customers (uuid, firstName, name, email, phone, "
+                      "address, gender, passportId) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+            int col = 0;
+            query.bind(++col, customer.uuid);
+            query.bind(++col, customer.firstName);
+            query.bind(++col, customer.name);
+            query.bind(++col, customer.email);
+            query.bind(++col, customer.phone);
+            query.bind(++col, customer.address);
+            query.bind(++col, customer.gender);
+            query.bind(++col, customer.passportId);
+            const int result = query.exec();
+            if (result > 0)
+            {
+                get_logger().info(
+                    "Customer with uuid " + customer.uuid + " inserted successfully");
+            }
+            return result;
+        });
 }
 
 int CustomerDataAccess::update_customer(const Customer& customer)
 {
-    const char* request = "UPDATE Customers SET firstName = ?, name = ?, email = ?, "
-                          "phone = ?, address = ?, gender = ?, passportId = ?"
-                          " WHERE uuid = ?";
-    SQLite::Statement query(m_db, request);
-    const int32_t     FIRSTNAME_COL = 1;
-    query.bind(FIRSTNAME_COL, customer.firstName);
-    const int32_t NAME_COL = 2;
-    query.bind(NAME_COL, customer.name);
-    const int32_t EMAIL_COL = 3;
-    query.bind(EMAIL_COL, customer.email);
-    const int32_t PHONE_COL = 4;
-    query.bind(PHONE_COL, customer.phone);
-    const int32_t ADDRESS_COL = 5;
-    query.bind(ADDRESS_COL, customer.address);
-    const int32_t GENDER_COL = 6;
-    query.bind(GENDER_COL, customer.gender);
-    const int32_t PASSPORT_COL = 7;
-    query.bind(PASSPORT_COL, customer.passportId);
-    const int32_t UUID_COL = 8;
-    query.bind(UUID_COL, customer.uuid);
-    int result = 0;
-    try
-    {
-        result = query.exec();
-        get_logger().info(
-            "Customer with uuid " + customer.uuid + " has been updated successfully");
-    }
-    catch (const SQLite::Exception& e)
-    {
-        get_logger().error("Failed to update customer: " + std::string(e.what()));
-    }
-    return result;
+    return guarded(
+        "update customer " + customer.uuid, 0,
+        [&]
+        {
+            SQLite::Statement query(
+                m_db,
+                "UPDATE Customers SET firstName = ?, name = ?, email = ?, "
+                "phone = ?, address = ?, gender = ?, passportId = ? WHERE uuid = ?");
+            int col = 0;
+            query.bind(++col, customer.firstName);
+            query.bind(++col, customer.name);
+            query.bind(++col, customer.email);
+            query.bind(++col, customer.phone);
+            query.bind(++col, customer.address);
+            query.bind(++col, customer.gender);
+            query.bind(++col, customer.passportId);
+            query.bind(++col, customer.uuid);
+            const int result = query.exec();
+            if (result > 0)
+            {
+                get_logger().info(
+                    "Customer with uuid " + customer.uuid +
+                    " has been updated successfully");
+            }
+            return result;
+        });
 }
 
 int CustomerDataAccess::delete_customer(const std::string& customer_uuid)
 {
-    SQLite::Statement query(m_db, "DELETE FROM Customers WHERE uuid = ?");
-    query.bind(1, customer_uuid);
-    int result = 0;
-    try
-    {
-        result = query.exec();
-        get_logger().info(
-            "Customer with uuid " + customer_uuid + " has been deleted successfully");
-    }
-    catch (const SQLite::Exception& e)
-    {
-        get_logger().error("Failed to delete customer: " + std::string(e.what()));
-    }
-    return result;
+    return guarded(
+        "delete customer " + customer_uuid, 0,
+        [&]
+        {
+            SQLite::Statement query(m_db, "DELETE FROM Customers WHERE uuid = ?");
+            query.bind(1, customer_uuid);
+            const int result = query.exec();
+            if (result > 0)
+            {
+                get_logger().info(
+                    "Customer with uuid " + customer_uuid +
+                    " has been deleted successfully");
+            }
+            return result;
+        });
 }
 
 std::optional<Customer> CustomerDataAccess::get_customer(const std::string& customer_uuid)
 {
-    const char* request = "SELECT id, uuid, firstName, name, email, phone, address, "
-                          "gender, passportId FROM Customers WHERE uuid = ?";
-    SQLite::Statement query(m_db, request);
-    query.bind(1, customer_uuid);
-    if (query.executeStep())
-    {
-        return Customer{
-            .id         = query.getColumn("id").getUInt(),
-            .uuid       = query.getColumn("uuid").getString(),
-            .firstName  = query.getColumn("firstName").getString(),
-            .name       = query.getColumn("name").getString(),
-            .email      = query.getColumn("email").getString(),
-            .phone      = query.getColumn("phone").getString(),
-            .address    = query.getColumn("address").getString(),
-            .gender     = query.getColumn("gender").getString(),
-            .passportId = query.getColumn("passportId").getString()};
-    }
-
-    return std::nullopt;
+    return guarded<std::optional<Customer>>(
+        "get customer " + customer_uuid, std::nullopt,
+        [&]() -> std::optional<Customer>
+        {
+            SQLite::Statement query(
+                m_db, std::string("SELECT ") + CUSTOMER_COLUMNS +
+                          " FROM Customers WHERE uuid = ?");
+            query.bind(1, customer_uuid);
+            if (query.executeStep())
+            {
+                return read_customer(query);
+            }
+            return std::nullopt;
+        });
 }
 
 std::vector<Customer> CustomerDataAccess::list_customers()
 {
-    const char* request = "SELECT id, uuid, firstName, name, email, phone, address, "
-                          "gender, passportId FROM Customers";
-    SQLite::Statement     query(m_db, request);
-    std::vector<Customer> customers;
-    while (query.executeStep())
-    {
-        Customer customer;
-        customer.id         = query.getColumn("id").getInt();
-        customer.uuid       = query.getColumn("uuid").getString();
-        customer.firstName  = query.getColumn("firstName").getString();
-        customer.name       = query.getColumn("name").getString();
-        customer.email      = query.getColumn("email").getString();
-        customer.phone      = query.getColumn("phone").getString();
-        customer.address    = query.getColumn("address").getString();
-        customer.gender     = query.getColumn("gender").getString();
-        customer.passportId = query.getColumn("passportId").getString();
-        customers.push_back(customer);
-    }
-    return customers;
+    return guarded<std::vector<Customer>>(
+        "list customers", {},
+        [&]
+        {
+            SQLite::Statement query(
+                m_db, std::string("SELECT ") + CUSTOMER_COLUMNS + " FROM Customers");
+            std::vector<Customer> customers;
+            while (query.executeStep())
+            {
+                customers.push_back(read_customer(query));
+            }
+            return customers;
+        });
 }
 
 int CustomerDataAccess::create_table()
 {
-    int result = -1;
-    if (m_db.getHandle() != nullptr)
+    if (m_db.getHandle() == nullptr)
     {
-        // Check if the customers table exists, if not create it
-        if (!m_db.tableExists("Customers"))
+        get_logger().error("Database has not been connected");
+        return -1;
+    }
+    return guarded(
+        "create Customers table", -1,
+        [&]
         {
-            result = m_db.exec(
+            // Check if the customers table exists, if not create it
+            if (m_db.tableExists("Customers"))
+            {
+                get_logger().info("Customers table found.");
+                return 0;
+            }
+            const int created = m_db.exec(
                 "CREATE TABLE Customers ("
                 "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                 "uuid TEXT NOT NULL UNIQUE, "
@@ -172,25 +174,11 @@ int CustomerDataAccess::create_table()
                 "address TEXT NOT NULL, "
                 "gender TEXT, "
                 "passportId TEXT NOT NULL UNIQUE)");
-            if (result >=0 )
+            if (created >= 0)
             {
                 get_logger().info("Customers table created successfully.");
             }
-        }
-        else
-        {
-            get_logger().info("Customers table found.");
-            result = 0;
-        }
-        return result;
-    }
-    get_logger().error("Database has not been connected");
-    return result;
+            return created;
+        });
 }
-
-// void CustomerDataAccess::close_database()
-// {
-//     m_db.close();
-//     get_logger().info("Database connection closed successfully.");
-// }
 }    // namespace fdao
