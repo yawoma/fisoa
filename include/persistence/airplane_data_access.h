@@ -22,8 +22,7 @@ struct Airplane
 };
 
 /// Airplane persistence interface (see ICustomerDao).
-class IAirplaneDao    // NOLINT
-                      // (cppcoreguidelines-special-member-functions.html)
+class IAirplaneDao    // NOLINT(cppcoreguidelines-special-member-functions)
 {
 public:
     virtual ~IAirplaneDao()                                                   = default;
