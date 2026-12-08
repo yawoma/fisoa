@@ -9,3 +9,6 @@ build-aarch64/
 logs/
 # qemu user mode files
 qemu_*
+# don't take the doxygen output
+docs/html/
+docs/latex/
