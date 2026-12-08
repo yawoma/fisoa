@@ -9,6 +9,8 @@ set(INCLUDE_FILES
     ${CMAKE_SOURCE_DIR}/include/persistence/booking_data_access.h
     ${CMAKE_SOURCE_DIR}/include/persistence/db_error.h
     ${CMAKE_SOURCE_DIR}/include/persistence/dao_guard.h
+    ${CMAKE_SOURCE_DIR}/include/persistence/db_connection_pool.h
+    ${CMAKE_SOURCE_DIR}/include/persistence/schema_migrator.h
 )
 
 #to get the source files and add them to the lib target
@@ -21,6 +23,8 @@ set(SRC_FILES
     ${CMAKE_CURRENT_LIST_DIR}/persistence/flight_data_access.cpp
     ${CMAKE_CURRENT_LIST_DIR}/persistence/booking_data_access.cpp
     ${CMAKE_CURRENT_LIST_DIR}/persistence/db_error.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/persistence/db_connection_pool.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/persistence/schema_migrator.cpp
 )
 
 #Create an interface library for stduuid
