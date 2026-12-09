@@ -59,7 +59,7 @@ TEST_F(BookingDataAccessTest, insert_and_get_booking)
         .firstName  = "Bob",
         .name       = "Kitani",
         .email      = "bob@test.com",
-        .phone      = "06 22 56 32 58",
+        .phone      = "0600000000",
         .address    = "1 rue bobi 35000 Jamaiq",
         .gender     = "",
         .passportId = "AA0000000"};
@@ -124,7 +124,7 @@ TEST_F(BookingDataAccessTest, unique_reservation_id)
         .firstName  = "Bob",
         .name       = "Kitani",
         .email      = "bob@test.com",
-        .phone      = "06 22 56 32 58",
+        .phone      = "0600000000",    // NOLINT
         .address    = "1 rue bobi 35000 Jamaiq",
         .gender     = "",
         .passportId = "AA0000000"};
@@ -182,7 +182,7 @@ TEST_F(BookingDataAccessTest, update_booking)
         .firstName  = "Bob",
         .name       = "Kitani",
         .email      = "bob@test.com",
-        .phone      = "06 22 56 32 58",
+        .phone      = "0600000000",
         .address    = "1 rue bobi 35000 Jamaiq",
         .gender     = "",
         .passportId = "AA0000000"};
@@ -261,7 +261,7 @@ TEST_F(BookingDataAccessTest, delete_booking)
         .firstName  = "Bob",
         .name       = "Kitani",
         .email      = "bob@test.com",
-        .phone      = "06 22 56 32 58",
+        .phone      = "0600000000",
         .address    = "1 rue bobi 35000 Jamaiq",
         .gender     = "",
         .passportId = "AA0000000"};
@@ -317,7 +317,7 @@ TEST_F(BookingDataAccessTest, delete_booking_failed)
         .firstName  = "Bob",
         .name       = "Kitani",
         .email      = "bob@test.com",
-        .phone      = "06 22 56 32 58",
+        .phone      = "0600000000",
         .address    = "1 rue bobi 35000 Jamaiq",
         .gender     = "",
         .passportId = "AA0000000"};
@@ -372,7 +372,7 @@ TEST_F(BookingDataAccessTest, cancel_booking)
         .firstName  = "Bob",
         .name       = "Kitani",
         .email      = "bob@test.com",
-        .phone      = "06 22 56 32 58",
+        .phone      = "0600000000",
         .address    = "1 rue bobi 35000 Jamaiq",
         .gender     = "",
         .passportId = "AA0000000"};
@@ -426,7 +426,7 @@ TEST_F(BookingDataAccessTest, list_bookings)
         .firstName  = "Bob",
         .name       = "Kitani",
         .email      = "bob@test.com",
-        .phone      = "06 22 56 32 58",
+        .phone      = "0600000000",
         .address    = "1 rue bobi 35000 Jamaiq",
         .gender     = "",
         .passportId = "AA0000000"};
