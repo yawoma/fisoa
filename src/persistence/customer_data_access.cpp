@@ -3,7 +3,6 @@
 #include "SQLiteCpp/Database.h"
 #include "SQLiteCpp/Statement.h"
 #include "persistence/dao_guard.h"
-#include "utils/database.h"
 #include "utils/logger.h"
 
 #include <optional>
