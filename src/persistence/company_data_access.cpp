@@ -3,7 +3,6 @@
 #include "SQLiteCpp/Database.h"
 #include "SQLiteCpp/Statement.h"
 #include "persistence/dao_guard.h"
-#include "utils/database.h"
 #include "utils/logger.h"
 
 #include <optional>
@@ -73,7 +72,7 @@ int CompanyDataAccess::update_company(const Company& company)
             {
                 get_logger().info(
                     "Company with id = " + std::to_string(company.id) +
-                    " has been updated succesfully");
+                    " has been updated successfully");
             }
             return result;
         });
@@ -158,7 +157,7 @@ int CompanyDataAccess::create_table()
                 "callSign TEXT)");
             if (created >= 0)
             {
-                get_logger().info("Companies table create successfully.");
+                get_logger().info("Companies table created successfully.");
             }
             return created;
         });
