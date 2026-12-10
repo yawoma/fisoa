@@ -3,7 +3,6 @@
 #include "SQLiteCpp/Database.h"
 #include "SQLiteCpp/Statement.h"
 #include "persistence/dao_guard.h"
-#include "utils/database.h"
 #include "utils/logger.h"
 
 #include <optional>
@@ -168,7 +167,7 @@ int AirplaneDataAccess::create_table()
                 "acquisitionDate TEXT)");
             if (created >= 0)
             {
-                get_logger().info("Airplanes table created");
+                get_logger().info("Airplanes table created successfully");
             }
             return created;
         });
