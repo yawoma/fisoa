@@ -199,7 +199,7 @@ int FlightDataAccess::create_table()
                 ")");
             if (created >= 0)
             {
-                get_logger().info("Flights table created");
+                get_logger().info("Flights table created successfully");
             }
             return created;
         });
