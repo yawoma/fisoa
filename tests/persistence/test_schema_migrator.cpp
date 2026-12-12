@@ -1,8 +1,11 @@
+#include "SQLiteCpp/Exception.h"
 #include "persistence/customer_data_access.h"
 #include "persistence/schema_migrator.h"
+#include "utils/logger.h"
 
 #include <SQLiteCpp/Database.h>
 #include <gtest/gtest.h>
+#include <stdexcept>
 
 namespace fdao
 {
@@ -24,7 +27,8 @@ TEST_F(SchemaMigratorTest, upgrade_creates_the_schema_and_sets_user_version)
     SchemaMigrator migrator(db);
     EXPECT_EQ(migrator.upgrade_to_latest(), SchemaMigrator::LATEST_VERSION);
     EXPECT_EQ(migrator.current_version(), SchemaMigrator::LATEST_VERSION);
-    for (const char* table : {"Customers", "Companies", "Airplanes", "Flights", "Bookings"})
+    for (const char* table:
+         {"Customers", "Companies", "Airplanes", "Flights", "Bookings"})
     {
         EXPECT_TRUE(db.tableExists(table)) << table;
     }
@@ -76,7 +80,7 @@ TEST_F(SchemaMigratorTest, a_failing_step_is_rolled_back_entirely)
     db.exec("CREATE INDEX Flights ON Other (v)");
 
     SchemaMigrator migrator(db);
-    EXPECT_EQ(migrator.upgrade_to_latest(), -1);
+    EXPECT_THROW(migrator.upgrade_to_latest(), std::runtime_error);
     EXPECT_EQ(migrator.current_version(), 0);
     EXPECT_FALSE(db.tableExists("Customers"));    // rolled back with the failed step
     EXPECT_FALSE(db.tableExists("Companies"));
