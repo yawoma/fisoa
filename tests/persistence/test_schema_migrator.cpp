@@ -1,7 +1,5 @@
-#include "SQLiteCpp/Exception.h"
 #include "persistence/customer_data_access.h"
 #include "persistence/schema_migrator.h"
-#include "utils/logger.h"
 
 #include <SQLiteCpp/Database.h>
 #include <gtest/gtest.h>
