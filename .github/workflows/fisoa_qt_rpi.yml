@@ -149,8 +149,9 @@ jobs:
     # Unit tests
     - name: Run Unit Tests
       shell: bash
+      working-directory: build-aarch64
       run: |
-        ctest --test-dir build-aarch64 --output-on-failure
+        ctest --output-on-failure
 
     # Debug with gdb (optional)
     - name: Debug with gdb
@@ -262,7 +263,88 @@ jobs:
             clang-tidy-20 -format-style=file -p build-aarch64 \
             --header-filter='^'"${GITHUB_WORKSPACE}"'/(src|include)/' \
             "${FILES[@]}"
+    
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
 
+      - name: Install dependencies
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+          build-essential cmake ninja-build pkg-config xz-utils \
+          libx11-dev libxcursor-dev libxi-dev \
+          libxinerama-dev libxrandr-dev \
+          libegl1 libgl1 libopengl0 libglx0 libxkbcommon0 \
+          libfontconfig1 libdbus-1-3 uuid-dev \
+          lcov gcovr
+      
+      - name: Restore Qt from cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.QT_TARGET_DIR }}
+          key: qt-${{ env.QT_VERSION }}-aarch64-native-pi5
+          restore-keys: qt-${{ env.QT_VERSION }}-aarch64-
+      
+      - name: Add Qt to PATH
+        shell: bash
+        run: |
+          echo "$HOME/${QT_TARGET_DIR}/${QT_VERSION}/aarch64-linux-g++/bin" >> $GITHUB_PATH
+
+      - name: Configure with coverage and build
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -B build-aarch64 -G Ninja \
+          -DCMAKE_BUILD_TYPE=Debug \
+          -DCMAKE_CXX_FLAGS="--coverage" \
+          -DBUILD_TESTS=ON
+          cmake --build build-aarch64 --parallel $(nproc)
+          echo "✓ Built: $(file build-aarch64/app)"
+
+      - name: Run tests
+        shell: bash
+        working-directory: build-aarch64
+        run: ctest --output-on-failure
+
+      - name: Generate lcov report
+        shell: bash
+        working-directory: build-aarch64
+        run: |
+          lcov --capture --directory . --output-file coverage.info \
+          --ignore-errors mismatch
+          lcov --remove coverage.info '/usr/*' '*/tests/*' -o coverage.info
+          genhtml coverage.info --output-directory coverage-report
+
+      - name: Generate Cobertura report
+        shell: bash
+        working-directory: build-aarch64
+        run: gcovr -r .. . --branches --cobertura > coverage.xml
+
+      - name: Upload HTML report as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage-report/
+
+      - name: Upload coverage reports to Codecov
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./build-aarch64/coverage.info,./build-aarch64/coverage.xml
+      
+      - name: Update coverage badge
+        if: github.ref == 'refs/heads/main'
+        uses: jaywcjlove/coverage-badges-cli@main
+        with:
+          style: flat-square
+          source: coverage/coverage-summary.json
+          output: coverage/badges.svg
+          jsonPath: totals.percent_covered
+        # then need to commit the badge (needs GITHUB_TOKEN with write)
 
   check_formatting:
     name: Clang-format
