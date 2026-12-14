@@ -300,7 +300,7 @@ jobs:
       - name: Add Qt to PATH
         shell: bash
         run: |
-          echo "$HOME/${QT_TARGET_DIR}/${QT_VERSION}/${QT_MODULE_DIR}/bin" >> $GITHUB_PATH
+          echo "${QT_TARGET_DIR}/bin" >> $GITHUB_PATH
 
       - name: Configure with coverage and build
         shell: bash
@@ -377,13 +377,13 @@ jobs:
       - name: Add Qt to PATH
         shell: bash
         run: |
-          echo "$HOME/${QT_TARGET_DIR}/${QT_VERSION}/${QT_MODULE_DIR}/bin" >> $GITHUB_PATH
+          echo "${QT_TARGET_DIR}/bin" >> $GITHUB_PATH
 
-      - name: Debug Qt layout
-        run: |
-          ls ${QT_TARGET_DIR}/
-          # ls ${QT_TARGET_DIR}/${QT_VERSION}/
-          find ${QT_TARGET_DIR} -name "qmllint" 2>/dev/null
+      # - name: Debug Qt layout
+      #   run: |
+      #     ls ${QT_TARGET_DIR}/
+      #     # ls ${QT_TARGET_DIR}/${QT_VERSION}/
+      #     find ${QT_TARGET_DIR} -name "qmllint" 2>/dev/null
 
       - name: Run qmllint
         shell: bash
@@ -393,7 +393,7 @@ jobs:
             echo "No QML files found."
             exit 0
           fi
-          qmllint --import "$HOME/${QT_TARGET_DIR}/${QT_VERSION}/${QT_MODULE_DIR}/imports" \
+          qmllint --import "${QT_TARGET_DIR}/${QT_VERSION}/${QT_MODULE_DIR}/imports" \
                   --warnings error $QML_FILES
 
       - name: Run qmlformat
