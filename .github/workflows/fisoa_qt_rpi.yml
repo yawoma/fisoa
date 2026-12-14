@@ -266,12 +266,16 @@ jobs:
     
   coverage:
     name: Coverage
+
+    needs: build-and-test
     runs-on: ubuntu-24.04-arm
+    
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          submodules: true
+          submodules: recursive
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install dependencies
         shell: bash
