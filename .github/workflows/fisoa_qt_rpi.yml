@@ -203,7 +203,7 @@ jobs:
         include-hidden-files: true
         retention-days: 1
   
-  check_tidy:
+  check-tidy:
     name: Clang-tidy
 
     needs: build-and-test
@@ -357,7 +357,55 @@ jobs:
           jsonPath: totals.percent_covered
         # then need to commit the badge (needs GITHUB_TOKEN with write)
 
-  check_formatting:
+  qml-lint:
+    name: QML Lint and Format
+
+    needs: build-and-test
+    runs-on: ubuntu-24.04-arm
+    
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore Qt from cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.QT_TARGET_DIR }}
+          key: qt-${{ env.QT_VERSION }}-aarch64-native-pi5
+          restore-keys: qt-${{ env.QT_VERSION }}-aarch64-
+
+      - name: Add Qt to PATH
+        shell: bash
+        run: |
+          echo "$HOME/${QT_TARGET_DIR}/${QT_VERSION}/aarch64-linux-g++/bin" >> $GITHUB_PATH
+
+      - name: Run qmllint
+        shell: bash
+        run: |
+          QML_FILES=$(find . -name '*.qml' -not -path './build-aarch64/*')
+          if [ -z "$QML_FILES" ]; then
+            echo "No QML files found."
+            exit 0
+          fi
+          qmllint --import "$HOME/${QT_TARGET_DIR}/${QT_VERSION}/aarch64-linux-g++/imports" \
+                  --warnings error $QML_FILES
+
+      - name: Run qmlformat
+        shell: bash
+        run: |
+          QML_FILES=$(find . -name '*.qml' -not -path './build-aarch64/*')
+          if [ -z "$QML_FILES" ]; then
+            echo "No QML files found."
+            exit 0
+          fi
+          # Format in-place, then check if anything changed
+          qmlformat -i $QML_FILES
+          if ! git diff --exit-code --quiet; then
+            echo "::error::QML files are not properly formatted. Run 'qmlformat -i' locally."
+            git diff
+            exit 1
+          fi 
+  
+  check-formatting:
     name: Clang-format
 
     # Github runner. this will run on
@@ -400,8 +448,8 @@ jobs:
       shell: bash
       run: |
         git diff --exit-code || (echo "Code is not formatted correctly" && exit 1)
-  
-  tests_cppcheck:
+    
+  tests-cppcheck:
     name: Cppcheck
 
     runs-on: ubuntu-24.04
