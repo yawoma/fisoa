@@ -34,6 +34,7 @@ on:
 env:
   QT_VERSION: "6.11.2"
   QT_TARGET_DIR: "/opt/qt-aarch64"
+  QT_MODULE_DIR: "aarch64-linux-g++"
   CLANG_HOME: /usr/bin/llvm-20
   # To be reviewed (Release, Debug, RelWithDebInfo, etc.)
   BUILD_TYPE: Release
@@ -299,7 +300,7 @@ jobs:
       - name: Add Qt to PATH
         shell: bash
         run: |
-          echo "$HOME/${QT_TARGET_DIR}/${QT_VERSION}/aarch64-linux-g++/bin" >> $GITHUB_PATH
+          echo "$HOME/${QT_TARGET_DIR}/${QT_VERSION}/${QT_MODULE_DIR}/bin" >> $GITHUB_PATH
 
       - name: Configure with coverage and build
         shell: bash
@@ -376,8 +377,14 @@ jobs:
       - name: Add Qt to PATH
         shell: bash
         run: |
-          echo "$HOME/${QT_TARGET_DIR}/${QT_VERSION}/aarch64-linux-g++/bin" >> $GITHUB_PATH
+          echo "$HOME/${QT_TARGET_DIR}/${QT_VERSION}/${QT_MODULE_DIR}/bin" >> $GITHUB_PATH
 
+      - name: Debug Qt layout
+        run: |
+          ls ~/${QT_TARGET_DIR}/
+          ls ~/${QT_TARGET_DIR}/${QT_VERSION}/
+          find ~/${QT_TARGET_DIR} -name "qmllint" 2>/dev/null
+          
       - name: Run qmllint
         shell: bash
         run: |
@@ -386,7 +393,7 @@ jobs:
             echo "No QML files found."
             exit 0
           fi
-          qmllint --import "$HOME/${QT_TARGET_DIR}/${QT_VERSION}/aarch64-linux-g++/imports" \
+          qmllint --import "$HOME/${QT_TARGET_DIR}/${QT_VERSION}/${QT_MODULE_DIR}/imports" \
                   --warnings error $QML_FILES
 
       - name: Run qmlformat
