@@ -382,7 +382,7 @@ jobs:
       - name: Debug Qt layout
         run: |
           ls ${QT_TARGET_DIR}/
-          ls ${QT_TARGET_DIR}/${QT_VERSION}/
+          # ls ${QT_TARGET_DIR}/${QT_VERSION}/
           find ${QT_TARGET_DIR} -name "qmllint" 2>/dev/null
 
       - name: Run qmllint
