@@ -33,10 +33,7 @@ on:
 
 env:
   QT_VERSION: "6.11.2"
-  # CROSS_TRIPLET: "aarch64-linux-gnu"
-  # SYSROOT: "/usr/aarch64-linux-gnu"
   QT_TARGET_DIR: "/opt/qt-aarch64"
-  # QT_HOST_DIR: "/opt/qt-host"
   CLANG_HOME: /usr/bin/llvm-20
   # To be reviewed (Release, Debug, RelWithDebInfo, etc.)
   BUILD_TYPE: Release
@@ -46,7 +43,7 @@ jobs:
   build-and-test:
     name: Build and test
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 60                    # is slower than GitHub-hosted x86
+    timeout-minutes: 60
 
     steps:
     - name: Checkout repository
@@ -218,13 +215,6 @@ jobs:
           submodules: recursive
           token: ${{ secrets.GITHUB_TOKEN }}
       
-      # - name: Install Cross Headers
-      #   shell: bash
-      #   run: |
-      #     sudo apt-get update
-      #     sudo apt-get install -y --no-install-recommends \
-      #     g++-${CROSS_TRIPLET} libstdc++-13-dev-arm64-cross
-      
       - name: Install clang-tidy 20
         shell: bash
         run: |
@@ -278,7 +268,7 @@ jobs:
     name: Clang-format
 
     # Github runner. this will run on
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-24.04
 
     steps:
     - name: Checkout repository
@@ -321,7 +311,7 @@ jobs:
   tests_cppcheck:
     name: Cppcheck
 
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repository
