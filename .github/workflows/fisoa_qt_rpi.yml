@@ -268,7 +268,10 @@ jobs:
     name: Coverage
     runs-on: ubuntu-24.04-arm
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: true
 
       - name: Install dependencies
         shell: bash
@@ -300,6 +303,7 @@ jobs:
           set -euo pipefail
           cmake -B build-aarch64 -G Ninja \
           -DCMAKE_BUILD_TYPE=Debug \
+          -DCMAKE_PREFIX_PATH=${QT_TARGET_DIR} \
           -DCMAKE_CXX_FLAGS="--coverage" \
           -DBUILD_TESTS=ON
           cmake --build build-aarch64 --parallel $(nproc)
