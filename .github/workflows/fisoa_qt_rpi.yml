@@ -45,8 +45,8 @@ env:
 jobs:
   build-and-test:
     name: Build and test
-    runs-on: [self-hosted, linux, X64, Pi5]  # runner name Pi 5. Additional label: Pi5. work folder name: Fisoa
-    timeout-minutes: 60                    # Pi 5 is slower than GitHub-hosted x86
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60                    # is slower than GitHub-hosted x86
 
     steps:
     - name: Checkout repository
@@ -209,7 +209,7 @@ jobs:
     name: Clang-tidy
 
     needs: build-and-test
-    runs-on: [self-hosted, linux, X64, Pi5]
+    runs-on: ubuntu-24.04-arm
 
     steps:
       - name: Checkout repository
@@ -278,7 +278,7 @@ jobs:
     name: Clang-format
 
     # Github runner. this will run on
-    runs-on: [self-hosted, linux, X64, Pi5]
+    runs-on: ubuntu-24.04-arm
 
     steps:
     - name: Checkout repository
@@ -321,7 +321,7 @@ jobs:
   tests_cppcheck:
     name: Cppcheck
 
-    runs-on: [self-hosted, linux, X64, Pi5]
+    runs-on: ubuntu-24.04-arm
 
     steps:
       - name: Checkout repository
