@@ -330,7 +330,10 @@ jobs:
       - name: Generate Cobertura report
         shell: bash
         working-directory: build-aarch64
-        run: gcovr -r .. . --branches --cobertura > coverage.xml
+        run: |
+          gcovr -r .. . --gcov-ignore-parse-errors negative_hits.warn_once_per_file \
+          --branches --cobertura > coverage.xml
+          
 
       - name: Upload HTML report as artifact
         uses: actions/upload-artifact@v4
