@@ -269,7 +269,7 @@ jobs:
 
     needs: build-and-test
     runs-on: ubuntu-24.04-arm
-    
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -323,7 +323,7 @@ jobs:
         working-directory: build-aarch64
         run: |
           lcov --capture --directory . --output-file coverage.info \
-          --ignore-errors mismatch
+          --ignore-errors negative,mismatch
           lcov --remove coverage.info '/usr/*' '*/tests/*' -o coverage.info
           genhtml coverage.info --output-directory coverage-report
 
