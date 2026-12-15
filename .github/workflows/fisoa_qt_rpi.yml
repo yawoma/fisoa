@@ -229,8 +229,7 @@ jobs:
       
       - name: Check Clang-tidy Version
         shell: bash
-        run: |
-          clang-tidy-20 --version
+        run: clang-tidy-20 --version
       
       - name: Download Compilation paths
         uses: actions/download-artifact@v4
@@ -250,13 +249,13 @@ jobs:
               fi
             done
 
-      # Run clang tidy # 'src/*.cc'
+      # Run clang tidy 
       - name: Run clang-tidy
         shell: bash
         run: |
             set -euo pipefail
             mapfile -t FILES < <(
-            git ls-files 'src/*.cpp' | grep -v '_autogen'
+            git ls-files 'src/**/*.cpp' | grep -v '_autogen'
             )
             printf 'Files to analyse: %d\n' "${#FILES[@]}"
             [ "${#FILES[@]}" -gt 0 ] || { echo "::error::No source files found"; exit 1; }
@@ -299,8 +298,7 @@ jobs:
       
       - name: Add Qt to PATH
         shell: bash
-        run: |
-          echo "${QT_TARGET_DIR}/bin" >> $GITHUB_PATH
+        run: echo "${QT_TARGET_DIR}/bin" >> $GITHUB_PATH
 
       - name: Configure with coverage and build
         shell: bash
@@ -356,7 +354,7 @@ jobs:
           source: coverage/coverage-summary.json
           output: coverage/badges.svg
           jsonPath: totals.percent_covered
-        # then need to commit the badge (needs GITHUB_TOKEN with write)
+        # @TODO: commit the badge (needs GITHUB_TOKEN with write)
 
   qml-lint:
     name: QML Lint and Format
@@ -376,19 +374,12 @@ jobs:
 
       - name: Add Qt to PATH
         shell: bash
-        run: |
-          echo "${QT_TARGET_DIR}/bin" >> $GITHUB_PATH
-
-      # - name: Debug Qt layout
-      #   run: |
-      #     ls ${QT_TARGET_DIR}/
-      #     # ls ${QT_TARGET_DIR}/${QT_VERSION}/
-      #     find ${QT_TARGET_DIR} -name "qmllint" 2>/dev/null
+        run: echo "${QT_TARGET_DIR}/bin" >> $GITHUB_PATH
 
       - name: Run qmllint
         shell: bash
         run: |
-          QML_FILES=$(find . -name '*.qml' -not -path './build-aarch64/*')
+          QML_FILES=$(find . -name '*.qml')
           if [ -z "$QML_FILES" ]; then
             echo "No QML files found."
             exit 0
@@ -398,7 +389,7 @@ jobs:
       - name: Run qmlformat
         shell: bash
         run: |
-          QML_FILES=$(find . -name '*.qml' -not -path './build-aarch64/*')
+          QML_FILES=$(find . -name '*.qml')
           if [ -z "$QML_FILES" ]; then
             echo "No QML files found."
             exit 0
@@ -409,7 +400,7 @@ jobs:
             echo "::error::QML files are not properly formatted. Run 'qmlformat -i' locally."
             git diff
             exit 1
-          fi 
+          fi
   
   check-formatting:
     name: Clang-format
@@ -425,11 +416,9 @@ jobs:
       id: cache
       uses: actions/cache@v4
       with:
-        path: |
-          ${{ env.CLANG_HOME }}
+        path: ${{ env.CLANG_HOME }}
         key: ${{ runner.os }}-clang-format-20-${{ hashFiles('**/CMakeLists.txt') }}
-        restore-keys: |
-            ${{ runner.os }}-clang-format-20-
+        restore-keys: ${{ runner.os }}-clang-format-20-
 
     - name: Install clang-format 20
       if: steps.cache.outputs.cache-hit != 'true'
@@ -441,8 +430,8 @@ jobs:
         echo "CLANG_HOME=$CLANG_HOME" >> $GITHUB_ENV
     
     - name: Clang-format version
-      run: |
-        clang-format-20 --version
+      shell: bash
+      run: clang-format-20 --version
 
     # Run clang-format
     - name: Run clang-format
