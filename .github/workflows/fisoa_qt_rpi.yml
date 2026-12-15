@@ -393,8 +393,8 @@ jobs:
             echo "No QML files found."
             exit 0
           fi
-          qmllint --import "${QT_TARGET_DIR}/${QT_VERSION}/${QT_MODULE_DIR}/imports" \
-                  --warnings error $QML_FILES
+          qmllint --import "${QT_TARGET_DIR}/imports" \
+                  --max-warnings 0 $QML_FILES
 
       - name: Run qmlformat
         shell: bash
