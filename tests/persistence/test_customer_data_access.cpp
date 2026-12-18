@@ -11,6 +11,8 @@
 
 namespace fdao
 {
+namespace
+{
 
 class CustomerDataAccessTest : public ::testing::Test
 {
@@ -40,14 +42,14 @@ TEST_F(CustomerDataAccessTest, insert_and_get_customer)
 {
     std::string uuid = fisoa::uuid::generate();
     Customer    customer{
-           .uuid       = uuid,
-           .firstName  = "Bob",
-           .name       = "Kitani",
-           .email      = "bob@test.com",
-           .phone      = "06 22 56 32 58",
-           .address    = "1 rue bobi 35000 Jamaiq",
-           .gender     = "",
-           .passportId = "AA0000000"};
+        .uuid       = uuid,
+        .firstName  = "Bob",
+        .name       = "Kitani",
+        .email      = "bob@test.com",
+        .phone      = "0600000000",
+        .address    = "the address",
+        .gender     = "",
+        .passportId = "AA0000000"};
     int customer_id = cdao->insert_customer(customer);
     EXPECT_GT(customer_id, 0);
 
@@ -58,8 +60,8 @@ TEST_F(CustomerDataAccessTest, insert_and_get_customer)
     EXPECT_EQ(result->firstName, "Bob");
     EXPECT_EQ(result->name, "Kitani");
     EXPECT_EQ(result->email, "bob@test.com");
-    EXPECT_EQ(result->phone, "06 22 56 32 58");
-    EXPECT_EQ(result->address, "1 rue bobi 35000 Jamaiq");
+    EXPECT_EQ(result->phone, "0600000000");
+    EXPECT_EQ(result->address, "the address");
     EXPECT_EQ(result->gender, "");
     EXPECT_EQ(result->passportId, "AA0000000");
 }
@@ -74,14 +76,14 @@ TEST_F(CustomerDataAccessTest, same_uuid_failed)
 {
     std::string uuid = fisoa::uuid::generate();
     Customer    customer{
-           .uuid       = uuid,
-           .firstName  = "Bob",
-           .name       = "Kitani",
-           .email      = "bob@test.com",
-           .phone      = "06 22 56 32 58",
-           .address    = "1 rue bobi 35000 Jamaiq",
-           .gender     = "",
-           .passportId = "AA0000000"};
+        .uuid       = uuid,
+        .firstName  = "Bob",
+        .name       = "Kitani",
+        .email      = "bob@test.com",
+        .phone      = "0600000000",
+        .address    = " ",
+        .gender     = "",
+        .passportId = "AA0000000"};
     int      customer_id = cdao->insert_customer(customer);
 
     // asign the same uuid to another customer
@@ -90,8 +92,8 @@ TEST_F(CustomerDataAccessTest, same_uuid_failed)
         .firstName  = "Boby",
         .name       = "Kotano",
         .email      = "boby@test.com",
-        .phone      = "06 22 50 32 58",
-        .address    = "1 rue boby 35000 Jama",
+        .phone      = "0622503258",
+        .address    = " ",
         .gender     = "",
         .passportId = "BB0001000"};
     EXPECT_EQ(cdao->insert_customer(customer2), 0);
@@ -101,14 +103,14 @@ TEST_F(CustomerDataAccessTest, same_passport_id_failed)
 {
     std::string uuid = fisoa::uuid::generate();
     Customer    customer{
-           .uuid       = uuid,
-           .firstName  = "Bob",
-           .name       = "Kitani",
-           .email      = "bob@test.com",
-           .phone      = "06 22 56 32 58",
-           .address    = "1 rue bobi 35000 Jamaiq",
-           .gender     = "",
-           .passportId = "AA0000000"};
+        .uuid       = uuid,
+        .firstName  = "Bob",
+        .name       = "Kitani",
+        .email      = "bob@test.com",
+        .phone      = "0600000000",
+        .address    = "address1",
+        .gender     = "",
+        .passportId = "AA0000000"};
     int customer_id = cdao->insert_customer(customer);
 
     // assign the same passport id to another customer
@@ -118,8 +120,8 @@ TEST_F(CustomerDataAccessTest, same_passport_id_failed)
         .firstName  = "Boby",
         .name       = "Kotano",
         .email      = "boby@test.com",
-        .phone      = "06 22 50 32 58",
-        .address    = "1 rue boby 35000 Jama",
+        .phone      = "0622503258",
+        .address    = "address2",
         .gender     = "",
         .passportId = "AA0000000"};
     EXPECT_EQ(cdao->insert_customer(customer2), 0);
@@ -129,22 +131,22 @@ TEST_F(CustomerDataAccessTest, update_customer)
 {
     std::string uuid = fisoa::uuid::generate();
     Customer    customer{
-           .uuid       = uuid,
-           .firstName  = "Bob",
-           .name       = "Kitani",
-           .email      = "bob@test.com",
-           .phone      = "06 22 56 32 58",
-           .address    = "1 rue bobi 35000 Jamaiq",
-           .gender     = "",
-           .passportId = "AA0000000"};
+        .uuid       = uuid,
+        .firstName  = "Bob",
+        .name       = "Kitani",
+        .email      = "bob@test.com",
+        .phone      = "0600000000",
+        .address    = " ",
+        .gender     = "",
+        .passportId = "AA0000000"};
     int customer_id = cdao->insert_customer(customer);
 
     // change customer phone number
-    customer.phone  = "07 22 56 47 67";
+    customer.phone  = "0722564767";
     EXPECT_GT(cdao->update_customer(customer), 0);
     // verify
     auto result = cdao->get_customer(uuid);
-    EXPECT_EQ(result->phone, "07 22 56 47 67");
+    EXPECT_EQ(result->phone, "0722564767");
 }
 
 TEST_F(CustomerDataAccessTest, update_non_exist_customer)
@@ -155,8 +157,8 @@ TEST_F(CustomerDataAccessTest, update_non_exist_customer)
         .firstName  = "Bob",
         .name       = "Kitani",
         .email      = "bob@test.com",
-        .phone      = "06 22 56 32 58",
-        .address    = "1 rue bobi 35000 Jamaiq",
+        .phone      = "0600000000",
+        .address    = " ",
         .gender     = "",
         .passportId = "CC0000000"};
     // try to update non existing customer
@@ -167,14 +169,14 @@ TEST_F(CustomerDataAccessTest, delete_customer)
 {
     std::string uuid = fisoa::uuid::generate();
     Customer    customer{
-           .uuid       = uuid,
-           .firstName  = "Bob",
-           .name       = "Kitani",
-           .email      = "bob@test.com",
-           .phone      = "06 22 56 32 58",
-           .address    = "1 rue bobi 35000 Jamaiq",
-           .gender     = "",
-           .passportId = "AA0000000"};
+        .uuid       = uuid,
+        .firstName  = "Bob",
+        .name       = "Kitani",
+        .email      = "bob@test.com",
+        .phone      = "0600000000",
+        .address    = " ",
+        .gender     = "",
+        .passportId = "AA0000000"};
     int customer_id = cdao->insert_customer(customer);
 
     // delete the inserted customer
@@ -191,8 +193,8 @@ TEST_F(CustomerDataAccessTest, delete_non_exist_customer)
         .firstName  = "Bob",
         .name       = "Kitani",
         .email      = "bob@test.com",
-        .phone      = "06 22 56 32 58",
-        .address    = "1 rue bobi 35000 Jamaiq",
+        .phone      = "0600000000",
+        .address    = " ",
         .gender     = "",
         .passportId = "CC0000000"};
     // try to delete non existing customer
@@ -204,14 +206,14 @@ TEST_F(CustomerDataAccessTest, all_customers)
     // first customer
     std::string uuid = fisoa::uuid::generate();
     Customer    customer{
-           .uuid       = uuid,
-           .firstName  = "Bob",
-           .name       = "Kitani",
-           .email      = "bob@test.com",
-           .phone      = "06 22 56 32 58",
-           .address    = "1 rue bobi 35000 Jamaiq",
-           .gender     = "",
-           .passportId = "AA0000000"};
+        .uuid       = uuid,
+        .firstName  = "Bob",
+        .name       = "Kitani",
+        .email      = "bob@test.com",
+        .phone      = "0600000000",
+        .address    = " ",
+        .gender     = "",
+        .passportId = "AA0000000"};
     EXPECT_GT(cdao->insert_customer(customer), 0);
 
     // second customer
@@ -221,8 +223,8 @@ TEST_F(CustomerDataAccessTest, all_customers)
         .firstName  = "Boby",
         .name       = "Panto",
         .email      = "boby@test.com",
-        .phone      = "07 02 50 32 58",
-        .address    = "1 rue boby 35000 Jama",
+        .phone      = "0702503258",
+        .address    = " ",
         .gender     = "",
         .passportId = "BB0000000"};
     EXPECT_GT(cdao->insert_customer(customer2), 0);
@@ -234,12 +236,12 @@ TEST_F(CustomerDataAccessTest, all_customers)
     EXPECT_EQ(customers[1].name, "Panto");
 }
 
+/** This tests is to check tests isolating in :memory: db */
 TEST_F(CustomerDataAccessTest, fresh_db_per_test)
 {
-    /* This tests is to check tests isolating in :memory: db */
-
     // table is empty: alls inserts from other tests are gone ->
     // each test get brand new in :memory: tests
     EXPECT_EQ(cdao->list_customers().size(), 0U);
 }
+}    // namespace
 }    // namespace fdao

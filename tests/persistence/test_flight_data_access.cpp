@@ -10,6 +10,8 @@
 
 namespace fdao
 {
+namespace
+{
 class FlightDataAccessTest : public ::testing::Test
 {
 protected:
@@ -265,4 +267,5 @@ TEST_F(FlightDataAccessTest, list_flights)
     EXPECT_EQ(flights[1].codeIcao, "ABB");
     EXPECT_EQ(flights[1].economicFee, 1500.65);
 }
+}    // namespace
 }    // namespace fdao
