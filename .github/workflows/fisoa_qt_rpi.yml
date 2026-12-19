@@ -10,7 +10,7 @@ on:
       - 'CMakeLists.txt'
       - 'cmake/**'
       - 'tests/**'
-      - '.github/workflows/fisoa_qt_rpi_qemu.yml'
+      - '.github/workflows/fisoa_qt_rpi.yml'
   pull_request:
     branches: [ "main" ]
     paths:
