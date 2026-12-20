@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-constexpr int64_t ONE_YEAR = 1823644800;    ///< one year in timestamp
+constexpr int64_t ONE_YEAR = 31536000000;    ///< one year in timestamp ms
 
 namespace fdao
 {
